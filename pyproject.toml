@@ -1,0 +1,30 @@
+[project]
+name = "boreal33"
+dynamic = ["version"]
+description = "Claude's eyes for videos: transcript, keyframes and motion of any video, for Claude to read"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Aurora33" }]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/aurora33labs/boreal"
+
+[project.scripts]
+boreal = "boreal.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/boreal/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/boreal"]
+
+# Only the engine ships: the skill, docs and tests stay out of the package.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/boreal", "README.md", "LICENSE", "pyproject.toml"]

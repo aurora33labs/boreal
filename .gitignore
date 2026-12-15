@@ -1,0 +1,12 @@
+# downloaded data and secrets never go in the repo
+boreal-data/
+*.mp4
+*.webm
+*.m4a
+*.opus
+*.vtt
+cookies*.txt
+.DS_Store
+__pycache__/
+.venv/
+uv.lock

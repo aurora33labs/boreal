@@ -1,0 +1,11 @@
+{
+  "name": "boreal",
+  "owner": { "name": "Aurora33" },
+  "plugins": [
+    {
+      "name": "boreal",
+      "source": "./",
+      "description": "Watch videos (transcript, keyframes, motion) and keep notes of what was learned. Needs the boreal CLI."
+    }
+  ]
+}
