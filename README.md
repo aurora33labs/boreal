@@ -1,6 +1,10 @@
+![Boreal: los ojos de Claude para videos](docs/img/boreal-hero.jpg)
+
 # Boreal
 
 Los ojos de Claude para videos: `boreal look` (o `boreal ver`, es lo mismo) convierte un video de YouTube, Instagram, TikTok, X, Vimeo, Pinterest (cualquier sitio que lea yt-dlp) o un archivo local en material que Claude puede estudiar: transcript con timestamps, keyframes que abre como imágenes y un mapa de lo que se mueve en pantalla. No necesita APIs de pago; todo corre en local.
+
+![De un video a lo que Claude responde: transcript, keyframes y mapa de movimiento](docs/img/boreal-pipeline.png)
 
 ```
 URL ─► yt-dlp ─┬─► subtítulos (manuales o automáticos) ───────────┐
@@ -43,6 +47,8 @@ Si no quieres clonar, instala la skill como plugin de Claude Code. En `~/.claude
 El plugin trae solo la skill; para ver videos ese equipo igual necesita `boreal`. No actives el plugin en el equipo donde corriste `./install.sh`, o la skill aparece dos veces.
 
 ## Uso desde Claude Code
+
+![El ojo de Boreal](docs/img/boreal-eye.png)
 
 ```
 /boreal https://youtu.be/VIDEO                resume, responde preguntas, extrae pasos
@@ -103,3 +109,5 @@ Descargar contenido puede ir contra los términos de servicio de YouTube, Instag
 Copyright (C) 2026 Aurora33
 
 Boreal es software libre: puedes redistribuirlo y modificarlo bajo los términos de la [GNU Affero General Public License v3.0](LICENSE). Si lo ofreces como servicio por red, debes publicar el código fuente de tu versión.
+
+![BOREAL en pixel art sobre una aurora ASCII](docs/img/boreal-banner.png)
