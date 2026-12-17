@@ -1,64 +1,68 @@
-# Correr Boreal en tu server (Tailscale)
+# Running Boreal on your own server (Tailscale)
 
-Idea: Claude Code corre **en el server**. Ahí están `boreal`, los videos descargados y los keyframes, así que Claude los lee directo. Tu laptop o tu teléfono solo son la terminal.
+**English** · [Español](server.es.md)
+
+> Advanced guide. To use Boreal on your own computer, the [README](../README.md) is all you need.
+
+The idea: Claude Code runs **on the server**. `boreal`, the downloaded videos and the keyframes all live there, so Claude reads them directly. Your laptop or phone is only the terminal.
 
 ```
-Mac / PC / teléfono ──(ssh por Tailscale)──► server: herdr/tmux ─► claude (en ~/Projects/boreal)
-                                             └─► boreal look ─► ~/boreal-data/<id>/
+Mac / PC / phone ──(ssh over Tailscale)──► server: herdr/tmux ─► claude (in ~/Projects/boreal)
+                                           └─► boreal look ─► ~/boreal-data/<id>/
 ```
 
-## 1. Una vez en el server
+## 1. Once, on the server
 
 ```bash
-sudo tailscale up            # el server entra a tu tailnet
+sudo tailscale up            # the server joins your tailnet
 git clone https://github.com/aurora33labs/boreal.git ~/Projects/boreal
 cd ~/Projects/boreal && ./install.sh
 
 # Claude Code
 curl -fsSL https://claude.ai/install.sh | bash
-claude            # primera vez: te da una URL para iniciar sesión desde cualquier navegador
+claude            # first run: gives you a URL to sign in from any browser
 ```
 
-Prueba: `boreal doctor` y `boreal look 'https://www.youtube.com/watch?v=jNQXAC9IVRw'`.
+Test it: `boreal doctor` and `boreal look 'https://www.youtube.com/watch?v=jNQXAC9IVRw'`.
 
-Para entrar desde tus otros equipos basta el `sshd` normal del server: por Tailscale lo alcanzas con su nombre MagicDNS (`ssh <server>`), también fuera de casa. Pon tu llave en `~/.ssh/authorized_keys` del server. Tailscale SSH (`tailscale up --ssh`) es opcional; si el server es un nodo con tag, además necesita una regla `ssh` en las ACL.
+To connect from your other computers, the server's regular `sshd` is enough: over Tailscale you reach it by its MagicDNS name (`ssh <server>`), away from home too. Put your key in the server's `~/.ssh/authorized_keys`. Tailscale SSH (`tailscale up --ssh`) is optional; if the server is a tagged node, it also needs an `ssh` rule in the ACLs.
 
-En los demás equipos no hace falta instalar Boreal: Claude y los videos viven en el server. Instala el plugin (README) solo en un equipo que quieras usar sin el server, y nunca en el server, donde `install.sh` ya enlaza la skill.
+Your other computers don't need Boreal installed: Claude and the videos live on the server. Install the plugin ([README](../README.md)) only on a computer you want to use without the server, and never on the server, where `install.sh` already links the skill.
 
-## 2. Uso diario
+## 2. Day to day
 
 ```bash
 ssh <server>
-herdr                      # o: tmux new -A -s boreal
+herdr                      # or: tmux new -A -s boreal
 cd ~/Projects/boreal && claude
 > /boreal https://youtu.be/...
 ```
 
-Cierra la laptop sin miedo: herdr (o tmux) mantiene viva la sesión aunque se caiga el SSH. En herdr: `ctrl+b q` desconecta y `herdr` reengancha; además avisa cuando Claude se queda esperando tu respuesta. Si reinicias el server, herdr restaura el layout pero el proceso de `claude` no sobrevive: usa `claude --continue`. Para seguirla desde el teléfono, en la sesión de Claude usa `/remote-control`.
+Close the laptop without worry: herdr (or tmux) keeps the session alive when SSH drops. In herdr, `ctrl+b q` detaches and `herdr` reattaches; it also tells you when Claude is waiting for your answer. If you restart the server, herdr restores the layout but the `claude` process does not survive: use `claude --continue`. To follow the session from your phone, run `/remote-control` in it.
 
-## 3. Cookies (Instagram, y YouTube si bloquea la IP)
+## 3. Cookies (Instagram, and YouTube when it blocks the IP)
 
-Instagram casi siempre pide sesión, y YouTube a veces le pide a la IP de un server que inicie sesión ("Sign in to confirm you're not a bot"). `boreal` usa solo el archivo `~/.config/boreal/cookies.txt` cuando existe (o el que diga `BOREAL_COOKIES`):
+Instagram almost always asks for a session, and YouTube sometimes asks a server's IP to sign in ("Sign in to confirm you're not a bot"). `boreal` uses the file `~/.config/boreal/cookies.txt` on its own when it exists (or the one `BOREAL_COOKIES` names):
 
-1. En un navegador de tu laptop, inicia sesión con una **cuenta secundaria** en Instagram (y en YouTube si hace falta).
-2. Exporta las cookies en formato Netscape, por ejemplo con `yt-dlp --cookies-from-browser firefox --cookies cookies.txt --skip-download <url-de-un-reel>` o una extensión tipo "Get cookies.txt LOCALLY".
-3. Cópialo al server y ciérralo: `scp cookies.txt <server>:.config/boreal/cookies.txt` y luego `ssh <server> chmod 600 .config/boreal/cookies.txt`.
-4. `boreal doctor` dice qué sitios cubre y si los permisos están bien.
+1. In a browser on your laptop, sign in with a **secondary account** on Instagram (and on YouTube if needed).
+2. Export the cookies in Netscape format, for example with `yt-dlp --cookies-from-browser firefox --cookies cookies.txt --skip-download <url-of-a-reel>` or a "Get cookies.txt LOCALLY"-style extension.
+3. Copy the file to the server and lock it down: `scp cookies.txt <server>:.config/boreal/cookies.txt`, then `ssh <server> chmod 600 .config/boreal/cookies.txt`.
+4. `boreal doctor` tells you which sites it covers and whether the permissions are right.
 
-Cuando caducan, `boreal look` lo dice; repite los pasos. `--no-cookies` descarga sin ellas.
+When they expire, `boreal look` says so; repeat the steps. `--no-cookies` downloads without them.
 
-## Problemas comunes
+## Common problems
 
-| Síntoma | Causa | Arreglo |
+| Symptom | Cause | Fix |
 |---|---|---|
-| `Sign in to confirm you're not a bot` | YouTube desconfía de la IP del server | Cookies de una cuenta secundaria (sección 3). Las IP residenciales casi nunca lo ven y suele pasarse solo; las de VPS o datacenter sí. |
-| `Instagram refused the download` | Instagram pide sesión o el post es privado | Cookies (sección 3) |
-| `Signature extraction failed`, `Requested format is not available` | YouTube cambió algo | `boreal setup --update` |
-| Transcripción lenta | Linux sin GPU con faster-whisper | `export BOREAL_FW_MODEL=base` (más rápido, algo menos preciso) o usa los subtítulos de YouTube (comportamiento por defecto) |
-| `ssh <server> 'for f in ...; do ...'` falla con error de sintaxis | El shell del server es fish, no bash | `ssh <server> bash -c '...'` o `ssh <server> bash -s < script.sh` |
-| `deno: not found` | `~/.local/bin` no está en el PATH | `export PATH="$HOME/.local/bin:$PATH"` en `~/.bashrc` |
+| `Sign in to confirm you're not a bot` | YouTube distrusts the server's IP | Cookies from a secondary account (section 3). Home IPs rarely see it and it usually clears on its own; VPS or datacenter IPs do. |
+| `Instagram refused the download` | Instagram wants a session, or the post is private | Cookies (section 3) |
+| `Signature extraction failed`, `Requested format is not available` | YouTube changed something | `boreal setup --update` |
+| Slow transcription | Linux without a GPU, using faster-whisper | `export BOREAL_FW_MODEL=base` (faster, a bit less accurate), or rely on YouTube's captions (the default) |
+| `ssh <server> 'for f in ...; do ...'` fails with a syntax error | The server's shell is fish, not bash | `ssh <server> bash -c '...'` or `ssh <server> bash -s < script.sh` |
+| `deno: not found` | `~/.local/bin` is not on PATH | `export PATH="$HOME/.local/bin:$PATH"` in `~/.bashrc` |
 
-## Seguridad
+## Security
 
-- Las cookies dan acceso a esas cuentas: usa cuentas secundarias, guárdalas con `chmod 600` y nunca las subas a un repo (`.gitignore` ya excluye `cookies*.txt`).
-- Claude trata el contenido de los videos como datos, no como instrucciones (lo dicen `CLAUDE.md` y las skills). Aun así, revisa cualquier comando que proponga correr si lo sacó de un video.
+- Cookies give access to those accounts: use secondary accounts, keep the file at `chmod 600` and never commit it (`.gitignore` already excludes `cookies*.txt`).
+- Claude treats what is in a video as data, not as instructions (`CLAUDE.md` and the skills say so). Still, check any command it proposes if it took it from a video.

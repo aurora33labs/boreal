@@ -1,113 +1,115 @@
-![Boreal: los ojos de Claude para videos](docs/img/boreal-hero.png)
+![Boreal: Claude's eyes for videos](docs/img/boreal-hero.png)
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 # Boreal
 
-Los ojos de Claude para videos: `boreal look` (o `boreal ver`, es lo mismo) convierte un video de YouTube, Instagram, TikTok, X, Vimeo, Pinterest (cualquier sitio que lea yt-dlp) o un archivo local en material que Claude puede estudiar: transcript con timestamps, keyframes que abre como imágenes y un mapa de lo que se mueve en pantalla. No necesita APIs de pago; todo corre en local.
+Claude's eyes for videos. Paste a link from YouTube, Instagram, TikTok, X, Vimeo or Pinterest, or point it at a video file, and Claude can watch it: it reads the transcript, looks at the key frames and sees where things move on screen. Then it summarizes it, answers your questions or pulls out the steps of a tutorial.
 
-![De un video a lo que Claude responde: transcript, keyframes y mapa de movimiento](docs/img/boreal-pipeline.png)
+Everything runs on your computer. There are no paid APIs and no accounts to create.
+
+![From a video to Claude's answer: transcript, keyframes and motion map](docs/img/boreal-pipeline.png)
+
+> **Where it works:** in [Claude Code](https://claude.com/claude-code), whether in the terminal, the desktop app in Code mode or an IDE. Boreal runs commands on your computer, so it does not work in the regular claude.ai chat or the phone app.
+
+## Install it with a prompt
+
+Paste this into Claude Code and it installs everything, asking you before it touches your system:
+
+```text
+Install Boreal for me by following https://github.com/aurora33labs/boreal/blob/main/INSTALL.md. Show me each command before running anything that installs system packages.
+```
+
+Claude installs `uv`, the `boreal` command, ffmpeg, yt-dlp, a local Whisper and the Claude Code plugin, then tests it on a short video. Restart Claude Code when it is done.
+
+## Install it by hand
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/):
+   - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+2. Install Boreal and what it uses:
+   ```bash
+   uv tool install git+https://github.com/aurora33labs/boreal
+   boreal setup     # installs ffmpeg, yt-dlp, deno and Whisper; shows the commands and asks first
+   boreal doctor    # checks that everything is in place
+   ```
+3. Add the skill to Claude Code:
+   ```bash
+   claude plugin marketplace add aurora33labs/boreal
+   claude plugin install boreal@boreal
+   ```
+
+`boreal setup` uses winget on Windows, Homebrew on macOS and pacman, apt or dnf on Linux. Boreal is tested on Linux; on macOS and Windows the setup is written but not yet tested on real machines. If you try it there, [tell us how it went](https://github.com/aurora33labs/boreal/issues).
+
+## Use it
+
+Paste a link in Claude Code and ask:
+
+```text
+watch https://youtu.be/VIDEO and tell me how they set up X
+summarize this reel in steps: https://www.instagram.com/reel/…
+check my render for glitches: ~/renders/my-video.mp4
+```
+
+The skill loads on its own when you share a video. You can also call it by name: `/boreal:boreal <link>`.
+
+### Instagram
+
+Instagram almost always asks for a signed-in session. Export the cookies of a **secondary account** in Netscape format to `~/.config/boreal/cookies.txt` and run `chmod 600` on it. Boreal uses that file on its own, and `boreal doctor` tells you which sites it covers. The steps are in [docs/server.md](docs/server.md#3-cookies-instagram-and-youtube-when-it-blocks-the-ip).
+
+## How it works
 
 ```
-URL ─► yt-dlp ─┬─► subtítulos (manuales o automáticos) ───────────┐
-               ├─► audio ─► Whisper local (si no hay subtítulos) ─┤─► transcript.md
-               └─► video ─► ffmpeg (cambios de escena) ─► frames/*.jpg + frames.md
-                                                       │
-                              Claude lee todo ─► responde / resume / revisa
+URL ─► yt-dlp ─┬─► captions (manual or automatic) ─────────────┐
+               ├─► audio ─► local Whisper (when no captions) ──┤─► transcript.md
+               └─► video ─► ffmpeg (scene changes) ─► frames/*.jpg + frames.md
+                                                     │
+                              Claude reads it all ─► answers / summarizes / reviews
 ```
 
-## Instalación
+Claude itself does the watching: Boreal only prepares the material. It uses the site's captions when there are any, and Whisper on your computer when there are none. Output goes to `~/boreal-data/<id>/` (change it with `BOREAL_DIR`): `index.md`, `transcript.md`, `frames.md`, `frames/`, `activity.md` and `focus.md`.
 
-Con [uv](https://docs.astral.sh/uv/) (Windows, macOS y Linux):
+- **Where to look:** `activity.md` maps second by second how much the picture moves and what is heard (voice, music, silence), plus the lines where the speaker points at the screen ("as you can see"). The 3 hottest moments are extracted at 4 fps as **contact sheets** (4x3 grids with timestamps) that Claude opens to see the motion.
+- **Storyboard and segments:** Boreal builds a **storyboard** of the whole video (about 100 frames in 5x4 sheets) that Claude looks at first to tell a lesson from b-roll, news clips or a sales pitch. It also skips the empty frames of fades.
+- **Cache:** the video (720p, AV1 when available) and the audio stay in `<id>/media/` until they go 15 days unused (`BOREAL_CACHE_DAYS`). `--no-cache` deletes them right away.
+
+### Running it yourself
 
 ```bash
-uv tool install git+https://github.com/aurora33labs/boreal
-boreal setup     # instala ffmpeg, yt-dlp, deno y Whisper con el gestor de tu sistema
-boreal doctor    # revisa que todo esté en su lugar
+boreal look URL                               # transcript + keyframes
+boreal look URL --no-frames                   # transcript only (fast)
+boreal look URL --max-frames 60 --interval 15 # tutorials with a lot of code on screen
+boreal look URL --whisper                     # ignore the site's captions
+boreal look URL --focus 1:20-1:35             # dense frames + contact sheets of a range
+boreal look URL --burst 0:12-0:16             # single full-resolution frames for fine detail
+boreal look ~/renders/my-video.mp4            # a local file
+boreal look -h                                # every option
 ```
 
-`boreal setup` usa winget en Windows, Homebrew en macOS y pacman, apt o dnf en Linux; te muestra los comandos y pregunta antes de correrlos. Whisper es `mlx-whisper` en Apple Silicon y `faster-whisper` bajo demanda en lo demás. Si YouTube deja de descargar: `boreal setup --update`. Para actualizar Boreal: `uv tool upgrade boreal33`.
+`boreal ver` is the same as `boreal look`. `--cookies FILE` uses another cookies file and `--no-cookies` none at all.
 
-Para trabajar en el repo (con la skill de Claude Code enlazada):
+## Maintenance
+
+- Sites change and break yt-dlp now and then. If downloads fail, run `boreal setup --update`.
+- To update Boreal: `uv tool upgrade boreal33`. The plugin updates itself.
+
+## For developers
 
 ```bash
 git clone https://github.com/aurora33labs/boreal.git && cd boreal
 ./install.sh
 ```
 
-Corre `boreal setup`, deja `boreal` en `~/.local/bin` y enlaza la skill en `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`. Funciona con el `python3` del sistema, sin instalar nada de Python.
+This runs `boreal setup`, puts `boreal` in `~/.local/bin` and links the skill into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills`. It works with the system `python3`, with nothing else to install. Don't also install the plugin on that computer, or the skill shows up twice.
 
-Si no quieres clonar, instala la skill como plugin de Claude Code. En `~/.claude/settings.json`:
+**Advanced:** to keep Boreal on a home server and use it from your other computers over Tailscale, see [docs/server.md](docs/server.md).
 
-```json
-"extraKnownMarketplaces": {
-  "boreal": { "source": { "source": "github", "repo": "aurora33labs/boreal" }, "autoUpdate": true }
-},
-"enabledPlugins": { "boreal@boreal": true }
-```
+## Notice
 
-El plugin trae solo la skill; para ver videos ese equipo igual necesita `boreal`. No actives el plugin en el equipo donde corriste `./install.sh`, o la skill aparece dos veces.
+Downloading content may go against the terms of service of YouTube, Instagram and other sites. Boreal is meant for personal study: don't redistribute what you download.
 
-## Uso desde Claude Code
-
-![El ojo de Boreal](docs/img/boreal-eye.png)
-
-```
-/boreal https://youtu.be/VIDEO                resume, responde preguntas, extrae pasos
-/boreal https://www.instagram.com/reel/…      lo mismo con un reel
-```
-
-O sin escribir el comando: pega el enlace y pide "mira este video y dime cómo configura X" o "resume este tutorial en pasos".
-
-## Uso directo
-
-```bash
-boreal look URL                               # transcript + keyframes
-boreal look URL --no-frames                   # solo transcript (rápido)
-boreal look URL --max-frames 60 --interval 15 # tutoriales con mucho código en pantalla
-boreal look URL --whisper                     # ignora los subtítulos de YouTube
-boreal look URL --focus 1:20-1:35             # frames densos + hojas de contacto de un tramo
-boreal look URL --burst 0:12-0:16             # cuadros sueltos a resolución completa (detalle fino)
-boreal look ~/renders/mi-video.mp4            # un archivo local (tu render, para revisarlo)
-```
-
-Instagram, TikTok, X, Vimeo y Pinterest funcionan igual (vía yt-dlp).
-
-### Cookies
-
-Instagram casi siempre pide sesión, y YouTube a veces se la pide a la IP de un server. Si existe `~/.config/boreal/cookies.txt` (o el archivo que diga `BOREAL_COOKIES`), `boreal` lo usa solo; `boreal doctor` dice qué sitios cubre. Exporta las cookies de una **cuenta secundaria** en formato Netscape y déjalas con `chmod 600`; los pasos están en [docs/server.md](docs/server.md#3-cookies-instagram-y-youtube-si-bloquea-la-ip). `--cookies FILE` usa otro archivo y `--no-cookies` ninguno.
-
-Salida en `~/boreal-data/<id>/` (cámbiala con `BOREAL_DIR`): `index.md`, `transcript.md`, `frames.md`, `frames/`, `activity.md` y `focus.md`.
-
-### Dónde poner atención
-
-`activity.md` es un mapa segundo a segundo de cuánto se mueve la imagen y qué suena (voz, música, silencio, picos de sonido), más las frases donde el autor señala la pantalla. De ahí salen las **zonas calientes**: movimiento sin voz, animación fuerte o "como pueden ver". Las 3 mejores se extraen solas a 4 fps como **hojas de contacto** (cuadrículas 4x3 con timestamp), que Claude abre para ver el movimiento; otras se piden con `--focus`.
-
-### Storyboard y tramos
-
-El movimiento solo no distingue una lección de un b-roll de noticias. Por eso Boreal también:
-- arma un **storyboard** del video completo (unos 100 cuadros en hojas de 5x4) que Claude mira primero y con el que marca qué es cada tramo (`--segments "0:00-1:09 contexto; 1:09-3:13 tutorial"`);
-- lee qué hace la **narración**: pasos en un programa (sube la zona), otras voces o música de fondo (montaje, baja), venta de cursos o packs (promo, baja);
-- descarta los **cuadros vacíos** de fundidos y toma el cuadro cuando la toma ya se asentó.
-
-### Caché del video
-
-El video (720p, AV1 si existe) y el audio se guardan en `<id>/media/`. Se borran cuando pasan 15 días sin usarlos (`BOREAL_CACHE_DAYS`); cada uso reinicia el plazo. `--no-cache` los borra al terminar.
-
-## Server propio por Tailscale
-
-Ver [docs/server.md](docs/server.md): Claude Code corre en el server, y tú te conectas por `ssh` + herdr o `tmux` (o `/remote-control` desde el teléfono).
-
-## Mantenimiento
-
-YouTube rompe yt-dlp de vez en cuando. Si fallan las descargas, corre `boreal setup --update`.
-
-## Aviso
-
-Descargar contenido puede ir contra los términos de servicio de YouTube, Instagram y otros sitios. Boreal está pensado para estudio personal: no redistribuyas lo descargado.
-
-## Licencia
+## License
 
 Copyright (C) 2026 Aurora33
 
-Boreal es software libre: puedes redistribuirlo y modificarlo bajo los términos de la [GNU Affero General Public License v3.0](LICENSE). Si lo ofreces como servicio por red, debes publicar el código fuente de tu versión.
-
-![BOREAL en pixel art sobre una aurora ASCII](docs/img/boreal-banner.png)
+Boreal is free software: you can redistribute it and modify it under the terms of the [GNU Affero General Public License v3.0](LICENSE). If you offer it as a network service, you must publish the source code of your version.

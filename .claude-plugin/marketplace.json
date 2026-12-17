@@ -5,7 +5,7 @@
     {
       "name": "boreal",
       "source": "./",
-      "description": "Watch videos (transcript, keyframes, motion) and keep notes of what was learned. Needs the boreal CLI."
+      "description": "Watch videos (transcript, keyframes, motion). Needs the boreal CLI."
     }
   ]
 }

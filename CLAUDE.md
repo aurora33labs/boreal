@@ -11,7 +11,7 @@ Lets Claude "watch" videos from YouTube, Instagram, TikTok, X, Vimeo, Pinterest 
   - `transcribe_fw.py`, `classify_clip.py`: run through `uv run --with ...`, never imported by the package.
 - `bin/boreal`: shim that runs `src/boreal` from a checkout with any system `python3`.
 - `skills/boreal/`: the skill, linked into `${CLAUDE_CONFIG_DIR:-~/.claude}/skills` by `install.sh`; `.claude-plugin/` ships it as a plugin (no `version`, so `autoUpdate` follows `main`).
-- `docs/server.md`: running it on a home server over Tailscale, cookies included. `docs/eval/`: a benchmark of where the engine looks.
+- `README.md` (English) and `README.es.md`; `INSTALL.md`: install steps written for Claude (the README's "install with a prompt" points to it). `docs/server.md` / `docs/server.es.md`: running it on a home server over Tailscale, cookies included. `docs/eval/`: a benchmark of where the engine looks.
 - Old names (`yt-learn`, `yt-fetch`, `yt-inbox`, `YT_LEARN_*`, `~/yt-learn-data`) are gone; the code still reads `YT_LEARN_*` and an existing `~/yt-learn-data` so older installs keep working. Use only the Boreal names in new code and docs.
 - Nothing personal lives here: notes of watched videos, an inbox and a web UI are a separate private library that uses `boreal` from PATH.
 
