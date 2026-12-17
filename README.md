@@ -1,4 +1,4 @@
-![Boreal: Claude's eyes for videos](docs/img/boreal-hero.png)
+![Boreal: Claude's eyes for videos](docs/img/boreal-hero.gif)
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
