@@ -1,4 +1,4 @@
-![Boreal: los ojos de Claude para videos](docs/img/boreal-hero.jpg)
+![Boreal: los ojos de Claude para videos](docs/img/boreal-hero.png)
 
 # Boreal
 
