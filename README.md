@@ -1,26 +1,26 @@
-![Boreal: Claude's eyes for videos](docs/img/boreal-hero.gif)
+![Boreal: eyes for AIs to watch videos](docs/img/boreal-hero.gif)
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 # Boreal
 
-Claude's eyes for videos. Paste a link from YouTube, Instagram, TikTok, X, Vimeo or Pinterest, or point it at a video file, and Claude can watch it: it reads the transcript, looks at the key frames and sees where things move on screen. Then it summarizes it, answers your questions or pulls out the steps of a tutorial.
+Eyes for AIs to watch videos. Paste a link from YouTube, Instagram, TikTok, X, Vimeo or Pinterest, or point it at a video file, and your AI can watch it: it reads the transcript, looks at the key frames and sees where things move on screen. Then it summarizes it, answers your questions or pulls out the steps of a tutorial.
 
 Everything runs on your computer. There are no paid APIs and no accounts to create.
 
-![From a video to Claude's answer: transcript, keyframes and motion map](docs/img/boreal-pipeline.png)
+![From a video to your AI's answer: transcript, keyframes and motion map](docs/img/boreal-pipeline.png)
 
-> **Where it works:** in [Claude Code](https://claude.com/claude-code), whether in the terminal, the desktop app in Code mode or an IDE. Boreal runs commands on your computer, so it does not work in the regular claude.ai chat or the phone app.
+> **Where it works:** Boreal is a command-line tool, so any AI agent that can run commands on your computer and open images can use it: [Claude Code](https://claude.com/claude-code), Codex, Gemini CLI, Cursor and others. The one-step install and the ready-made skill are built and tested for Claude Code. Chat apps that cannot run commands on your computer (claude.ai, ChatGPT or Gemini on the web, phone apps) cannot use it.
 
 ## Install it with a prompt
 
-Paste this into Claude Code and it installs everything, asking you before it touches your system:
+Paste this into your agent (Claude Code, Codex…) and it installs everything, asking you before it touches your system:
 
 ```text
-Install Boreal for me by following https://github.com/aurora33labs/boreal/blob/main/INSTALL.md. Show me each command before running anything that installs system packages.
+Install Boreal for me by following https://github.com/aurora33labs/boreal-ai-eyes/blob/main/INSTALL.md. Show me each command before running anything that installs system packages.
 ```
 
-Claude installs `uv`, the `boreal` command, ffmpeg, yt-dlp, a local Whisper and the Claude Code plugin, then tests it on a short video. Restart Claude Code when it is done.
+The agent installs `uv`, the `boreal` command, ffmpeg, yt-dlp and a local Whisper (plus the plugin, in Claude Code), then tests it on a short video. Restart your agent when it is done.
 
 ## Install it by hand
 
@@ -29,21 +29,23 @@ Claude installs `uv`, the `boreal` command, ffmpeg, yt-dlp, a local Whisper and 
    - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 2. Install Boreal and what it uses:
    ```bash
-   uv tool install git+https://github.com/aurora33labs/boreal
+   uv tool install git+https://github.com/aurora33labs/boreal-ai-eyes
    boreal setup     # installs ffmpeg, yt-dlp, deno and Whisper; shows the commands and asks first
    boreal doctor    # checks that everything is in place
    ```
-3. Add the skill to Claude Code:
-   ```bash
-   claude plugin marketplace add aurora33labs/boreal
-   claude plugin install boreal@boreal
-   ```
+3. Teach your agent to use it:
+   - **Claude Code:** add the skill.
+     ```bash
+     claude plugin marketplace add aurora33labs/boreal-ai-eyes
+     claude plugin install boreal@boreal
+     ```
+   - **Other agents:** point them to [skills/boreal/SKILL.md](skills/boreal/SKILL.md), the plain-text instructions for watching a video. Or just ask: "run `boreal look <link>`, read the `index.md` it writes and open the images it lists".
 
-`boreal setup` uses winget on Windows, Homebrew on macOS and pacman, apt or dnf on Linux. Boreal is tested on Linux; on macOS and Windows the setup is written but not yet tested on real machines. If you try it there, [tell us how it went](https://github.com/aurora33labs/boreal/issues).
+`boreal setup` uses winget on Windows, Homebrew on macOS and pacman, apt or dnf on Linux. Boreal is tested on Linux; on macOS and Windows the setup is written but not yet tested on real machines. If you try it there, [tell us how it went](https://github.com/aurora33labs/boreal-ai-eyes/issues).
 
 ## Use it
 
-Paste a link in Claude Code and ask:
+Paste a link in your agent and ask:
 
 ```text
 watch https://youtu.be/VIDEO and tell me how they set up X
@@ -51,7 +53,7 @@ summarize this reel in steps: https://www.instagram.com/reel/…
 check my render for glitches: ~/renders/my-video.mp4
 ```
 
-The skill loads on its own when you share a video. You can also call it by name: `/boreal:boreal <link>`.
+In Claude Code the skill loads on its own when you share a video; you can also call it by name: `/boreal:boreal <link>`.
 
 ### Instagram
 
@@ -64,13 +66,13 @@ URL ─► yt-dlp ─┬─► captions (manual or automatic) ──────
                ├─► audio ─► local Whisper (when no captions) ──┤─► transcript.md
                └─► video ─► ffmpeg (scene changes) ─► frames/*.jpg + frames.md
                                                      │
-                              Claude reads it all ─► answers / summarizes / reviews
+                             your AI reads it all ─► answers / summarizes / reviews
 ```
 
-Claude itself does the watching: Boreal only prepares the material. It uses the site's captions when there are any, and Whisper on your computer when there are none. Output goes to `~/boreal-data/<id>/` (change it with `BOREAL_DIR`): `index.md`, `transcript.md`, `frames.md`, `frames/`, `activity.md` and `focus.md`.
+Your AI does the watching: Boreal only prepares the material. It uses the site's captions when there are any, and Whisper on your computer when there are none. Output goes to `~/boreal-data/<id>/` (change it with `BOREAL_DIR`): `index.md`, `transcript.md`, `frames.md`, `frames/`, `activity.md` and `focus.md`.
 
-- **Where to look:** `activity.md` maps second by second how much the picture moves and what is heard (voice, music, silence), plus the lines where the speaker points at the screen ("as you can see"). The 3 hottest moments are extracted at 4 fps as **contact sheets** (4x3 grids with timestamps) that Claude opens to see the motion.
-- **Storyboard and segments:** Boreal builds a **storyboard** of the whole video (about 100 frames in 5x4 sheets) that Claude looks at first to tell a lesson from b-roll, news clips or a sales pitch. It also skips the empty frames of fades.
+- **Where to look:** `activity.md` maps second by second how much the picture moves and what is heard (voice, music, silence), plus the lines where the speaker points at the screen ("as you can see"). The 3 hottest moments are extracted at 4 fps as **contact sheets** (4x3 grids with timestamps) that the AI opens to see the motion.
+- **Storyboard and segments:** Boreal builds a **storyboard** of the whole video (about 100 frames in 5x4 sheets) that the AI looks at first to tell a lesson from b-roll, news clips or a sales pitch. It also skips the empty frames of fades.
 - **Cache:** the video (720p, AV1 when available) and the audio stay in `<id>/media/` until they go 15 days unused (`BOREAL_CACHE_DAYS`). `--no-cache` deletes them right away.
 
 ### Running it yourself
@@ -96,7 +98,7 @@ boreal look -h                                # every option
 ## For developers
 
 ```bash
-git clone https://github.com/aurora33labs/boreal.git && cd boreal
+git clone https://github.com/aurora33labs/boreal-ai-eyes.git && cd boreal-ai-eyes
 ./install.sh
 ```
 

@@ -29,7 +29,7 @@ Useful flags (see `boreal look -h`):
 
 Output dir (`$BOREAL_DIR/<id>/`, default `~/boreal-data/<id>/`) holds `index.md`, `transcript.md`, `frames.md`, `frames/*.jpg`, `storyboard.md`, `activity.md`, `focus.md`, `burst.md` and, once you record them, `segments.md`. A second run reuses what exists; `--force` redoes it. The video and audio stay cached in `media/` until unused for 15 days (`BOREAL_CACHE_DAYS`), so later `--focus` runs need no download; `--no-cache` deletes them right away.
 
-If `boreal` is not found, install it: `uv tool install git+https://github.com/aurora33labs/boreal`, then `boreal setup` (or `./install.sh` in a checkout of the repo). `boreal doctor` says what is missing. If downloads fail with signature or format errors, run `boreal setup --update`.
+If `boreal` is not found, install it: `uv tool install git+https://github.com/aurora33labs/boreal-ai-eyes`, then `boreal setup` (or `./install.sh` in a checkout of the repo). `boreal doctor` says what is missing. If downloads fail with signature or format errors, run `boreal setup --update`.
 
 ## 2. Read, in this order
 

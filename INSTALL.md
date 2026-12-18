@@ -1,6 +1,6 @@
-# Installing Boreal (instructions for Claude)
+# Installing Boreal (instructions for the AI agent)
 
-These steps are written for Claude (Claude Code, or the Claude desktop app in Code mode) to install Boreal on the user's computer. A person can follow them too.
+These steps are written for an AI agent that can run commands (Claude Code, Codex, Gemini CLI, Cursor…) to install Boreal on the user's computer. A person can follow them too.
 
 Ground rules:
 - Before any command that installs system packages, show it to the user and wait for a yes.
@@ -10,7 +10,7 @@ Ground rules:
 
 ## 1. Check where you are
 
-Boreal runs shell commands on this computer, so it needs Claude Code (terminal, desktop app in Code mode, or an IDE extension). In a plain chat with no shell access, stop and tell the user to open Claude Code.
+Boreal runs shell commands on this computer, so it needs an agent with shell access (Claude Code, Codex, Gemini CLI, Cursor…). In a plain chat with no shell access, stop and tell the user to open one.
 
 Find the operating system (Windows, macOS or Linux) and the CPU (Apple Silicon or Intel/AMD).
 
@@ -27,7 +27,7 @@ Open a new shell, or add uv's bin folder to PATH as its installer says, then che
 ## 3. Install the Boreal command
 
 ```bash
-uv tool install git+https://github.com/aurora33labs/boreal
+uv tool install git+https://github.com/aurora33labs/boreal-ai-eyes
 boreal --version
 ```
 
@@ -48,14 +48,18 @@ boreal doctor
 
 `boreal doctor` must end without errors. Fix what it reports and run it again. A missing cookies file is fine: it is only needed for Instagram (step 7).
 
-## 5. Install the Claude Code plugin
+## 5. Teach the agent to use it
+
+In Claude Code, install the plugin:
 
 ```bash
-claude plugin marketplace add aurora33labs/boreal
+claude plugin marketplace add aurora33labs/boreal-ai-eyes
 claude plugin install boreal@boreal
 ```
 
-Skip this step if the user cloned the repo and ran `./install.sh`, which links the same skill: with both, the skill shows up twice.
+Skip the plugin if the user cloned the repo and ran `./install.sh`, which links the same skill: with both, the skill shows up twice.
+
+In any other agent there is no plugin: the instructions live in [skills/boreal/SKILL.md](skills/boreal/SKILL.md). Read it, and offer to add a short note to the agent's own instructions file (for example `AGENTS.md`) saying that for videos it runs `boreal look` and follows that file. Ask before writing it.
 
 ## 6. Try it
 
@@ -65,7 +69,7 @@ boreal look 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
 
 This 19-second video has captions, so it is quick. The output goes to `~/boreal-data/<id>/`. Read `index.md` there and tell the user what the video shows.
 
-Then tell the user to restart Claude Code so the skill loads. After that they can paste a video link and ask about it, or type `/boreal:boreal <link>`.
+Then, in Claude Code, tell the user to restart it so the skill loads. After that they can paste a video link and ask about it, or type `/boreal:boreal <link>`. In other agents they can paste a link and ask right away.
 
 ## 7. Instagram (optional, guided)
 

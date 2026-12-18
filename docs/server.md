@@ -15,7 +15,7 @@ Mac / PC / phone ──(ssh over Tailscale)──► server: herdr/tmux ─► c
 
 ```bash
 sudo tailscale up            # the server joins your tailnet
-git clone https://github.com/aurora33labs/boreal.git ~/Projects/boreal
+git clone https://github.com/aurora33labs/boreal-ai-eyes.git ~/Projects/boreal
 cd ~/Projects/boreal && ./install.sh
 
 # Claude Code

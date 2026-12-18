@@ -1,6 +1,6 @@
 # Boreal
 
-Lets Claude "watch" videos from YouTube, Instagram, TikTok, X, Vimeo, Pinterest (anything yt-dlp reads) or local files: `boreal look` (engine in `src/boreal/engine.py`) downloads captions (or transcribes locally with Whisper) and extracts keyframes with ffmpeg; Claude reads the transcript and opens the frames as images. The skill `skills/boreal` (`/boreal`) drives it. Public repo, AGPL-3.0.
+Lets an AI agent (Claude Code first, any agent that runs commands) "watch" videos from YouTube, Instagram, TikTok, X, Vimeo, Pinterest (anything yt-dlp reads) or local files: `boreal look` (engine in `src/boreal/engine.py`) downloads captions (or transcribes locally with Whisper) and extracts keyframes with ffmpeg; Claude reads the transcript and opens the frames as images. The skill `skills/boreal` (`/boreal`) drives it. Public repo `aurora33labs/boreal-ai-eyes`, AGPL-3.0.
 
 ## Layout
 

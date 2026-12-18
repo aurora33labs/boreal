@@ -1,7 +1,7 @@
 [project]
 name = "boreal33"
 dynamic = ["version"]
-description = "Claude's eyes for videos: transcript, keyframes and motion of any video, for Claude to read"
+description = "Eyes for AIs to watch videos: transcript, keyframes and motion of any video, for an AI agent to read"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
@@ -10,7 +10,7 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/aurora33labs/boreal"
+Repository = "https://github.com/aurora33labs/boreal-ai-eyes"
 
 [project.scripts]
 boreal = "boreal.cli:main"
